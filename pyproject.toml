@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rs-seg-platform"
+version = "0.1.0"
+description = "RS semantic segmentation platform"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.110",
+  "numpy>=1.26",
+  "Pillow>=10.0",
+  "python-multipart>=0.0.9",
+  "requests>=2.31",
+  "uvicorn>=0.29",
+]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-q"
+testpaths = [
+  "core/tests",
+  "backend/tests",
+  "worker/tests",
+]
+pythonpath = [
+  "core",
+  "backend",
+  "worker",
+]

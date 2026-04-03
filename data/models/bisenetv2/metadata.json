@@ -1,0 +1,31 @@
+{
+  "model_id": "bisenetv2",
+  "optional_files": {
+    "config_yaml": null,
+    "signature_json": null,
+    "weights_pth": null
+  },
+  "package_model_py": "model.py",
+  "package_zip_name": ".tmp_model_abbbf18677e842a7850318a9ec98eb6d.zip",
+  "registered_at_utc": "2026-03-03T10:12:33.998969+00:00",
+  "validation": {
+    "cfg": {
+      "in_channels": 3,
+      "num_classes": 4
+    },
+    "contract_version": 1,
+    "dummy_input_shape": [
+      2,
+      3,
+      256,
+      256
+    ],
+    "output_mode": "tensor",
+    "output_shape": [
+      2,
+      4,
+      256,
+      256
+    ]
+  }
+}

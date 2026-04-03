@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RS Seg Platform Console</title>
+  <link rel="stylesheet" href="/webui/styles.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="hero">
+    <p class="eyebrow">RS Semantic Segmentation Platform</p>
+    <h1>Interactive Control Console</h1>
+    <p class="sub">Upload datasets and models, run preprocessing and training, and inspect async jobs in one place.</p>
+    <div class="hero-actions">
+      <button id="btn-health" class="btn btn-primary">Check Health</button>
+      <span id="health-state" class="chip">Status: unknown</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>Workspace Inventory</h2>
+      <div class="hero-actions">
+        <button id="btn-refresh-inventory" class="btn">Refresh Inventory</button>
+      </div>
+      <div class="inventory-grid">
+        <div>
+          <h4>Datasets</h4>
+          <pre id="out-inventory-datasets" class="output"></pre>
+        </div>
+        <div>
+          <h4>Models</h4>
+          <pre id="out-inventory-models" class="output"></pre>
+        </div>
+        <div>
+          <h4>Runs</h4>
+          <pre id="out-inventory-runs" class="output"></pre>
+        </div>
+        <div>
+          <h4>Jobs</h4>
+          <pre id="out-inventory-jobs" class="output"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Datasets</h2>
+      <form id="form-dataset-upload" class="form">
+        <label>Dataset ID<input name="dataset_id" list="dataset-id-options" required placeholder="e.g. whu_buildings_v1"></label>
+        <label>Dataset Zip<input name="dataset_zip" type="file" accept=".zip" required></label>
+        <button type="submit" class="btn">Upload Dataset</button>
+      </form>
+
+      <form id="form-dataset-upload-test" class="form">
+        <label>Dataset ID<input name="dataset_id" list="dataset-id-options" required></label>
+        <label>Test Zip<input name="test_zip" type="file" accept=".zip" required></label>
+        <label>Image Dir In Zip (optional)<input name="image_dir" placeholder="e.g. images"></label>
+        <button type="submit" class="btn">Upload Test Set</button>
+      </form>
+
+      <form id="form-dataset-inspect" class="form">
+        <label>Dataset ID<input name="dataset_id" list="dataset-id-options" required></label>
+        <button type="submit" class="btn">Inspect Dataset</button>
+      </form>
+
+      <form id="form-dataset-preprocess" class="form">
+        <label>Dataset ID<input name="dataset_id" list="dataset-id-options" required></label>
+        <label>Image Dir<input name="image_dir" value="images" required></label>
+        <label>Label Dir<input name="label_dir" value="masks" required></label>
+        <label>Label Type
+          <select name="label_type">
+            <option value="INDEX_MASK">INDEX_MASK</option>
+            <option value="RGB_MASK">RGB_MASK</option>
+          </select>
+        </label>
+        <label>Val Ratio<input name="val_ratio" type="number" step="0.01" value="0.2"></label>
+        <label>Random Seed<input name="random_seed" type="number" value="42"></label>
+        <label>Tile Size (blank or int)<input name="tile_size" placeholder="e.g. 512"></label>
+        <label>Stride (blank or int)<input name="stride" placeholder="e.g. 512"></label>
+        <label>Num Classes (optional)<input name="num_classes" type="number"></label>
+        <label>Class Names CSV (optional)<input name="class_names" placeholder="bg,road,building"></label>
+        <label>RGB->Index JSON (optional)
+          <textarea name="rgb_to_index" rows="3" placeholder='{"0,0,0":0,"255,0,0":1}'></textarea>
+        </label>
+        <label class="switch"><input name="async_mode" type="checkbox"><span>Run as async job</span></label>
+        <button type="submit" class="btn">Preprocess</button>
+      </form>
+      <pre id="out-dataset" class="output"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Models</h2>
+      <form id="form-model-upload" class="form">
+        <label>Model ID<input name="model_id" list="model-id-options" required placeholder="e.g. unet_tiny_v1"></label>
+        <label>Model Zip<input name="model_zip" type="file" accept=".zip" required></label>
+        <label>Num Classes<input name="num_classes" type="number" value="2" required></label>
+        <label>Input Channels<input name="in_channels" type="number" value="3" required></label>
+        <label>Dummy Input H<input name="input_h" type="number" value="64"></label>
+        <label>Dummy Input W<input name="input_w" type="number" value="64"></label>
+        <button type="submit" class="btn">Upload Model</button>
+      </form>
+
+      <form id="form-model-get" class="form">
+        <label>Model ID<input name="model_id" list="model-id-options" required></label>
+        <button type="submit" class="btn">Get Model Metadata</button>
+      </form>
+      <pre id="out-model" class="output"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Runs</h2>
+      <form id="form-run-create" class="form">
+        <label>Run ID<input name="run_id" list="run-id-options" required placeholder="e.g. run_001"></label>
+        <label>Dataset ID<input name="dataset_id" list="dataset-id-options" required></label>
+        <label>Model ID<input name="model_id" list="model-id-options" required></label>
+        <label>Num Classes<input name="num_classes" type="number" value="2" required></label>
+        <label>Input Channels<input name="in_channels" type="number" value="3" required></label>
+        <label>Epochs<input name="epochs" type="number" value="1"></label>
+        <label>Batch Size<input name="batch_size" type="number" value="2"></label>
+        <label>Learning Rate<input name="learning_rate" type="number" step="0.0001" value="0.001"></label>
+        <label>Workers<input name="num_workers" type="number" value="0"></label>
+        <label>Seed<input name="seed" type="number" value="42"></label>
+        <label>Device
+          <select name="device">
+            <option value="cuda">cuda</option>
+            <option value="cpu">cpu</option>
+          </select>
+        </label>
+        <label>Optimizer
+          <select name="optimizer_name">
+            <option value="adam">adam</option>
+            <option value="adamw">adamw</option>
+            <option value="sgd">sgd</option>
+            <option value="rmsprop">rmsprop</option>
+          </select>
+        </label>
+        <label>Optimizer Params JSON (optional)
+          <textarea name="optimizer_params" rows="3" placeholder='{"weight_decay":0.0005,"momentum":0.9}'></textarea>
+        </label>
+        <p id="optimizer-params-help" class="field-help"></p>
+        <label>Scheduler
+          <select name="scheduler_name">
+            <option value="none">none</option>
+            <option value="steplr">steplr</option>
+            <option value="multisteplr">multisteplr</option>
+            <option value="cosineannealinglr">cosineannealinglr</option>
+            <option value="exponentiallr">exponentiallr</option>
+            <option value="reducelronplateau">reducelronplateau</option>
+          </select>
+        </label>
+        <label>Scheduler Params JSON (optional)
+          <textarea name="scheduler_params" rows="3" placeholder='{"step_size":10,"gamma":0.5}'></textarea>
+        </label>
+        <p id="scheduler-params-help" class="field-help"></p>
+        <label>Pretrained Weights Mode
+          <select name="weights_mode">
+            <option value="none">none</option>
+            <option value="full">full</option>
+            <option value="backbone">backbone</option>
+          </select>
+        </label>
+        <label>Weights File (.pth)
+          <input name="weights_file" type="file" accept=".pth,.pt,.ckpt">
+        </label>
+        <p id="weights-mode-help" class="field-help"></p>
+        <label class="switch"><input name="weights_strict" type="checkbox" checked><span>Strict load</span></label>
+        <div class="aug-grid">
+          <span class="aug-title">Data Augmentations</span>
+          <label class="switch"><input name="aug_hflip" type="checkbox"><span>Horizontal Flip</span></label>
+          <label class="switch"><input name="aug_vflip" type="checkbox"><span>Vertical Flip</span></label>
+          <label class="switch"><input name="aug_rot90" type="checkbox"><span>Random Rotate 90</span></label>
+          <label class="switch"><input name="aug_brightness" type="checkbox"><span>Brightness Jitter</span></label>
+          <label class="switch"><input name="aug_contrast" type="checkbox"><span>Contrast Jitter</span></label>
+          <label class="switch"><input name="aug_gaussian_noise" type="checkbox"><span>Gaussian Noise</span></label>
+        </div>
+        <label class="switch"><input name="async_mode" type="checkbox" checked><span>Run as async job (recommended)</span></label>
+        <button type="submit" class="btn">Create Run</button>
+      </form>
+
+      <form id="form-run-get" class="form">
+        <label>Run ID<input name="run_id" list="run-id-options" required></label>
+        <button type="submit" class="btn">Get Run Status</button>
+      </form>
+
+      <form id="form-run-artifacts" class="form">
+        <label>Run ID<input name="run_id" list="run-id-options" required></label>
+        <button type="submit" class="btn">List Run Artifacts</button>
+      </form>
+      <pre id="out-run" class="output"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Jobs</h2>
+      <form id="form-job-get" class="form">
+        <label>Job ID<input name="job_id" required></label>
+        <label class="switch"><input name="autopoll" type="checkbox"><span>Auto poll every 2s</span></label>
+        <button type="submit" class="btn">Get Job</button>
+      </form>
+      <pre id="out-job" class="output"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Predict</h2>
+      <form id="form-predict-create" class="form">
+        <label>Predict ID<input name="predict_id" required placeholder="e.g. pred_001"></label>
+        <label>Run ID<input name="run_id" list="run-id-options" required></label>
+        <label>Dataset ID<input name="dataset_id" list="dataset-id-options" required></label>
+        <label>Split
+          <select name="split">
+            <option value="test">test</option>
+            <option value="val">val</option>
+            <option value="train">train</option>
+          </select>
+        </label>
+        <label>Checkpoint
+          <select name="checkpoint">
+            <option value="best">best</option>
+            <option value="last">last</option>
+          </select>
+        </label>
+        <label>Device
+          <select name="device">
+            <option value="cuda">cuda</option>
+            <option value="cpu">cpu</option>
+          </select>
+        </label>
+        <label class="switch"><input name="async_mode" type="checkbox" checked><span>Run as async job (recommended)</span></label>
+        <button type="submit" class="btn">Create Predict</button>
+      </form>
+
+      <form id="form-predict-get" class="form">
+        <label>Run ID<input name="run_id" list="run-id-options" required></label>
+        <label>Predict ID<input name="predict_id" required></label>
+        <button type="submit" class="btn">Get Predict Result</button>
+      </form>
+      <pre id="out-predict" class="output"></pre>
+    </section>
+  </main>
+
+  <section class="terminal-wrap">
+    <h3>Activity Log</h3>
+    <pre id="terminal" class="terminal"></pre>
+  </section>
+
+  <datalist id="dataset-id-options"></datalist>
+  <datalist id="model-id-options"></datalist>
+  <datalist id="run-id-options"></datalist>
+
+  <script src="/webui/app.js"></script>
+</body>
+</html>

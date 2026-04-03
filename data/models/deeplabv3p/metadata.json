@@ -1,0 +1,31 @@
+{
+  "model_id": "deeplabv3p",
+  "optional_files": {
+    "config_yaml": null,
+    "signature_json": null,
+    "weights_pth": null
+  },
+  "package_model_py": "model.py",
+  "package_zip_name": ".tmp_model_c0082fd9ebef4d0c81988dc327f8aa0f.zip",
+  "registered_at_utc": "2026-03-06T08:20:42.172380+00:00",
+  "validation": {
+    "cfg": {
+      "in_channels": 3,
+      "num_classes": 4
+    },
+    "contract_version": 1,
+    "dummy_input_shape": [
+      2,
+      3,
+      256,
+      256
+    ],
+    "output_mode": "tensor",
+    "output_shape": [
+      2,
+      4,
+      256,
+      256
+    ]
+  }
+}
