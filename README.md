@@ -1,17 +1,4 @@
-# RS Semantic Segmentation Platform
-
-Unified Dataset + Unified Trainer + Pluggable Models.
-
-## Current Status
-
-- Phase 1 complete: project skeleton, storage, config, baseline tests.
-- Phase 2 complete: dataset inspector and preprocessing.
-- Phase 3 complete: model registry and contract validation.
-- Phase 4 complete: unified trainer, metrics, run state, and artifacts.
-- Phase 5 complete: FastAPI MVP integration and demo script.
-- Phase 6 complete (optional): worker async execution support.
-
-## Repository Layout
+# Repository Layout
 
 - `backend/`: API layer (`backend/rs_platform_api`)
 - `core/`: business logic layer (`core/rs_platform_core`)
@@ -21,58 +8,137 @@ Unified Dataset + Unified Trainer + Pluggable Models.
 - `examples/`: example payloads/configs
 - `webui/`: frontend placeholder
 
-## Environment
-
-Copy `.env.example` and set:
-
-- `RS_PLATFORM_DATA_ROOT`: absolute or relative data root path.
-
+# Usage：————————————————————————：
+## Requirements：
+1. Users install the required environment themselves.
+2. Download the project to your local directory.
+3. Then 【Anaconda Prompt】：conda activate rsseg
+         cd /d E:\Platform
+         set PYTHONPATH=E:\Platform\core;E:\Platform\backend;E:\Platform\worker
 ## Test
 
-```powershell
+```
 python -m pytest
 ```
 
 ## Run API
 
-```powershell
+```
 uvicorn rs_platform_api.main:app --host 0.0.0.0 --port 8000 --app-dir backend --reload
 ```
 
-Then open:
+**Then open:**
 
 - `http://127.0.0.1:8000/` (interactive Web UI)
+
+
+
+# Web Usage：
 
 Web UI includes a workspace inventory panel to list existing datasets, models, runs, and jobs,
 and auto-populate ID suggestions in forms.
 
-Training UI supports optional data augmentations via checkboxes:
+**1.** 【Check Health】->Status:ok
+**2.** Workspace Inventory 【Refresh Inventory】-> Show current uploaded Datasets, Models, Runs and Jobs
+  *Runs:* Experimental outputs (including metrics.json, checkpoints, logs, predictions, etc.)
+  *Jobs:* Background asynchronous tasks (including task status PENDING/RUNNING/SUCCEEDED/FAILED, error messages, and return results)
 
-- `hflip`, `vflip`, `rot90`
-- `brightness`, `contrast`, `gaussian_noise`
 
-Training UI also supports configurable optimizer and scheduler:
+## Datasets
+**Dataset ID:** A unique identifier for the dataset.
+                - Requires user input
+                - Used to distinguish different datasets
+                - This ID will be used to reference the corresponding dataset during training or other tasks.
 
-- Optimizer: `adam`, `adamw`, `sgd`, `rmsprop`
-- Scheduler: `none`, `steplr`, `multisteplr`, `cosineannealinglr`, `exponentiallr`, `reducelronplateau`
-- Extra parameters can be passed via JSON fields (`optimizer_params`, `scheduler_params`)
+**Dataset Zip** The dataset to be uploaded (compressed file).
+                - Need Upload compression format, such as .zip.
+                - After 【Upload Dataset】, the platform will automatically upload and decompress the dataset.
+                - Fill in the following fields: *Dataset ID*, *Image Dir*, *Label Dir*, *Label Type*, etc.
+                - After 【Preprocess】, the platform automatically divides the dataset into training and validation sets.
+dataset/
+├─ images/
+│  ├─ 000.png
+│  └─ 001.png
+└─ masks/
+   ├─ 000.png
+   └─ 001.png
 
-Pretrained weights loading modes:
+**Test Zip** If you want to upload a test dataset, you need to fill in the dataset ID you want to upload to 
+              and select the corresponding ZIP file, 【Upload Test Set】
 
-- `none`: do not load package `weights.pth`
-- `full`: load full model state dict
-- `backbone`: load backbone-only weights (heuristic prefixes or model.py custom loader)
-- `weights_strict` controls strict/non-strict loading behavior
+## Models
+**Model ID** A unique identifier for the model.
 
-Web UI supports uploading a weights file at run creation time when `weights_mode` is `full` or `backbone`.
-The backend endpoint for this flow is `POST /runs/upload`.
+**Model Zip** The model to be uploaded (compressed file).
+              - Need Upload compression format, such as .zip.
+              - Fill in the following fields:*Num Classes*, *Input Channels*, *Dummy Input H*, *Dummy Input W*
+              - 【Upload Model】
+              - You can check your model by 【Get Model Metadata】
+model/
+├─ model.py (Implement the import of models and their dependencies, and implement model construction.)
+├─Unet.py (Model ontology)
+├─Model_dependencies.py (such as related modules)
 
-Test split upload is supported (without re-uploading train/val dataset):
+## Runs
+*This is used to create and manage a specific run record, which typically corresponds to a training, experiment, or execution process.*
+**Run ID**  A unique identifier for this run.
+            - Used to distinguish different experimental runs.
+            - Unet_COCO_01
 
-- `POST /datasets/{dataset_id}/upload-test`
-- Form fields:
-  - `test_zip` (required): zip containing test images
-  - `image_dir` (optional): image directory path inside zip (for disambiguation)
+**Dataset ID**  The dataset ID used in this run.
+                - You need to enter or select an uploaded dataset ID.
+
+**Model ID**  The model ID used in this run.
+              - You need to enter or select a registered model ID.
+
+**Num Classes** Need to match the dataset.
+**Input Channels**  Need to match the dataset.
+**Epochs & Batch Size & Learning Rate & Workers & Seed & Device**  Set it yourself,
+
+**Optimizer** You can choose Adam, AdamW, SGD, RMSProp.
+**Optimizer Params JSON** Enter optimizer parameters
+
+**Scheduler** You can choose None, StepLr, MultiStepLr, CosineannealingLr, ExponentialLr, Reducelronplateau
+**Scheduler Params JSON** Enter Scheduler parameters
+
+**Pretrained Weights Mode** Select pre-training weight loading method。
+                            - *None:* Training starts from random initialization without loading any pre-trained weights.
+                            - *full:* Load weights by selecting "Full Model Parameters"
+                            - *backbone:* Load only the weights relevant to the backbone network
+**Weights File (.pth)** Upload model weight file.
+**Strict load** - *True:* Key names/shapes must match strictly.
+                - *false:* Allow partial mismatches (commonly used for backbone migrations)(if a mismatch occurs, the initialization will be randomized).
+
+**Data Augmentations** Optional data augmentation methods.
+
+**Run as async job**  Asynchronous background execution。
+                      - The job_id is returned immediately after submission, and the page is not blocked for a long time.
+                      - You can continue to use other functions.
+**【Create Run】**  Start training.
+**【Get Run Status】**  Get training status.
+**【List Run Artifacts】**  Check which files were generated by this run_id.
+**【Get Jobs】**  Primarily used for monitoring asynchronous tasks, allowing you to view the execution status and results of a specific job_id.
+
+## Predict
+*After training, tests are performed on the test set, and evaluation metrics and prediction results are output.*
+**Predict ID**  A unique identifier for this Predict.
+**Run ID**  Use the specified trained model weights and related settings for inference.
+**Dataset ID**  The dataset used.
+**Split** Use the training set/ validation set/ test set for prediction.
+**Checkpoint**  weights used.
+**Device**  Better use cuda
+**【Create Predict】**  Start predicting.
+**【Get Predict Results】**  Check predict results
+
+## Bottom Activity Log
+*Real-time operation log window*
+  - This will show whether each of your operations was successful (upload, preprocessing, creating a run, prediction, etc.).
+  - Displays the status and key information (such as validation metrics for each epoch) during the asynchronous task/training process.
+  - When an error occurs, it provides an error message to facilitate quick problem location.
+
+## Other
+
+*All uploaded or generated files are located in \Platform\data*
 
 Uploaded test images are normalized into:
 
@@ -92,29 +158,5 @@ Prediction output directory:
 - `runs/{run_id}/predictions/{predict_id}/masks_index/*.png`
 - `runs/{run_id}/predictions/{predict_id}/masks_rgb/*.png`
 
-Notes:
-
-- `split` can be `train`, `val`, or `test`.
-- Checkpoint can be `best` or `last`.
-- The prediction pipeline reuses run-time normalization statistics when available.
-
-## Demo Script
-
-```powershell
-python scripts/demo_api_flow.py --dataset-zip <dataset.zip> --model-zip <model.zip>
-```
-
-## Async Jobs (Optional)
-
-- Submit preprocess asynchronously:
-  - `POST /datasets/{dataset_id}/preprocess?async_mode=true`
-- Submit training asynchronously:
-  - `POST /runs?async_mode=true`
-- Submit prediction asynchronously:
-  - `POST /predict?async_mode=true`
-- Query job status:
-  - `GET /jobs/{job_id}`
-
-Job records are stored under:
-
-- `data/jobs/{job_id}/job.json`
+## Acknowledgement
+This project was developed with assistance from OpenAI Codex.
