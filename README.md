@@ -8,22 +8,29 @@
 - `examples/`: example payloads/configs
 - `webui/`: frontend placeholder
 
-# Usage：————————————————————————：
-## Requirements：
+# Usage
+
+## Requirements
+
 1. Users install the required environment themselves.
 2. Download the project to your local directory.
-3. Then 【Anaconda Prompt】：conda activate rsseg
-         cd /d E:\Platform
-         set PYTHONPATH=E:\Platform\core;E:\Platform\backend;E:\Platform\worker
+3. Then **Anaconda Prompt**:
+
+```bash
+conda activate rsseg
+cd /d E:\Platform
+set PYTHONPATH=E:\Platform\core;E:\Platform\backend;E:\Platform\worker
+```
+
 ## Test
 
-```
+```bash
 python -m pytest
 ```
 
 ## Run API
 
-```
+```bash
 uvicorn rs_platform_api.main:app --host 0.0.0.0 --port 8000 --app-dir backend --reload
 ```
 
@@ -31,30 +38,33 @@ uvicorn rs_platform_api.main:app --host 0.0.0.0 --port 8000 --app-dir backend --
 
 - `http://127.0.0.1:8000/` (interactive Web UI)
 
-
-
-# Web Usage：
+# Web Usage
 
 Web UI includes a workspace inventory panel to list existing datasets, models, runs, and jobs,
 and auto-populate ID suggestions in forms.
 
-**1.** 【Check Health】->Status:ok
-**2.** Workspace Inventory 【Refresh Inventory】-> Show current uploaded Datasets, Models, Runs and Jobs
-  *Runs:* Experimental outputs (including metrics.json, checkpoints, logs, predictions, etc.)
-  *Jobs:* Background asynchronous tasks (including task status PENDING/RUNNING/SUCCEEDED/FAILED, error messages, and return results)
+**1.** **Check Health** -> Status: ok  
+**2.** Workspace Inventory **Refresh Inventory** -> Show current uploaded Datasets, Models, Runs and Jobs
 
+- **Runs:** Experimental outputs (including metrics.json, checkpoints, logs, predictions, etc.)
+- **Jobs:** Background asynchronous tasks (including task status PENDING/RUNNING/SUCCEEDED/FAILED, error messages, and return results)
 
 ## Datasets
+
 **Dataset ID:** A unique identifier for the dataset.
-                - Requires user input
-                - Used to distinguish different datasets
-                - This ID will be used to reference the corresponding dataset during training or other tasks.
+
+- Requires user input
+- Used to distinguish different datasets
+- This ID will be used to reference the corresponding dataset during training or other tasks.
 
 **Dataset Zip** The dataset to be uploaded (compressed file).
-                - Need Upload compression format, such as .zip.
-                - After 【Upload Dataset】, the platform will automatically upload and decompress the dataset.
-                - Fill in the following fields: *Dataset ID*, *Image Dir*, *Label Dir*, *Label Type*, etc.
-                - After 【Preprocess】, the platform automatically divides the dataset into training and validation sets.
+
+- Need Upload compression format, such as .zip.
+- After **Upload Dataset**, the platform will automatically upload and decompress the dataset.
+- Fill in the following fields: *Dataset ID*, *Image Dir*, *Label Dir*, *Label Type*, etc.
+- After **Preprocess**, the platform automatically divides the dataset into training and validation sets.
+
+```text
 dataset/
 ├─ images/
 │  ├─ 000.png
@@ -62,79 +72,101 @@ dataset/
 └─ masks/
    ├─ 000.png
    └─ 001.png
+```
 
-**Test Zip** If you want to upload a test dataset, you need to fill in the dataset ID you want to upload to 
-              and select the corresponding ZIP file, 【Upload Test Set】
+**Test Zip** If you want to upload a test dataset, you need to fill in the dataset ID you want to upload to
+and select the corresponding ZIP file, **Upload Test Set**
 
 ## Models
+
 **Model ID** A unique identifier for the model.
 
 **Model Zip** The model to be uploaded (compressed file).
-              - Need Upload compression format, such as .zip.
-              - Fill in the following fields:*Num Classes*, *Input Channels*, *Dummy Input H*, *Dummy Input W*
-              - 【Upload Model】
-              - You can check your model by 【Get Model Metadata】
+
+- Need Upload compression format, such as .zip.
+- Fill in the following fields: *Num Classes*, *Input Channels*, *Dummy Input H*, *Dummy Input W*
+- **Upload Model**
+- You can check your model by **Get Model Metadata**
+
+```text
 model/
 ├─ model.py (Implement the import of models and their dependencies, and implement model construction.)
-├─Unet.py (Model ontology)
-├─Model_dependencies.py (such as related modules)
+├─ Unet.py (Model ontology)
+├─ Model_dependencies.py (such as related modules)
+```
 
 ## Runs
+
 *This is used to create and manage a specific run record, which typically corresponds to a training, experiment, or execution process.*
-**Run ID**  A unique identifier for this run.
-            - Used to distinguish different experimental runs.
-            - Unet_COCO_01
 
-**Dataset ID**  The dataset ID used in this run.
-                - You need to enter or select an uploaded dataset ID.
+**Run ID** A unique identifier for this run.
 
-**Model ID**  The model ID used in this run.
-              - You need to enter or select a registered model ID.
+- Used to distinguish different experimental runs.
+- Unet_COCO_01
 
-**Num Classes** Need to match the dataset.
-**Input Channels**  Need to match the dataset.
-**Epochs & Batch Size & Learning Rate & Workers & Seed & Device**  Set it yourself,
+**Dataset ID** The dataset ID used in this run.
 
-**Optimizer** You can choose Adam, AdamW, SGD, RMSProp.
+- You need to enter or select an uploaded dataset ID.
+
+**Model ID** The model ID used in this run.
+
+- You need to enter or select a registered model ID.
+
+**Num Classes** Need to match the dataset.  
+**Input Channels** Need to match the dataset.  
+**Epochs & Batch Size & Learning Rate & Workers & Seed & Device** Set it yourself,
+
+**Optimizer** You can choose Adam, AdamW, SGD, RMSProp.  
 **Optimizer Params JSON** Enter optimizer parameters
 
-**Scheduler** You can choose None, StepLr, MultiStepLr, CosineannealingLr, ExponentialLr, Reducelronplateau
+**Scheduler** You can choose None, StepLr, MultiStepLr, CosineannealingLr, ExponentialLr, Reducelronplateau  
 **Scheduler Params JSON** Enter Scheduler parameters
 
 **Pretrained Weights Mode** Select pre-training weight loading method。
-                            - *None:* Training starts from random initialization without loading any pre-trained weights.
-                            - *full:* Load weights by selecting "Full Model Parameters"
-                            - *backbone:* Load only the weights relevant to the backbone network
-**Weights File (.pth)** Upload model weight file.
-**Strict load** - *True:* Key names/shapes must match strictly.
-                - *false:* Allow partial mismatches (commonly used for backbone migrations)(if a mismatch occurs, the initialization will be randomized).
+
+- *None:* Training starts from random initialization without loading any pre-trained weights.
+- *full:* Load weights by selecting "Full Model Parameters"
+- *backbone:* Load only the weights relevant to the backbone network
+
+**Weights File (.pth)** Upload model weight file.  
+**Strict load**
+
+- *True:* Key names/shapes must match strictly.
+- *false:* Allow partial mismatches (commonly used for backbone migrations)(if a mismatch occurs, the initialization will be randomized).
 
 **Data Augmentations** Optional data augmentation methods.
 
-**Run as async job**  Asynchronous background execution。
-                      - The job_id is returned immediately after submission, and the page is not blocked for a long time.
-                      - You can continue to use other functions.
-**【Create Run】**  Start training.
-**【Get Run Status】**  Get training status.
-**【List Run Artifacts】**  Check which files were generated by this run_id.
-**【Get Jobs】**  Primarily used for monitoring asynchronous tasks, allowing you to view the execution status and results of a specific job_id.
+**Run as async job** Asynchronous background execution。
+
+- The job_id is returned immediately after submission, and the page is not blocked for a long time.
+- You can continue to use other functions.
+
+**Create Run** Start training.  
+**Get Run Status** Get training status.  
+**List Run Artifacts** Check which files were generated by this run_id.  
+**Get Jobs** Primarily used for monitoring asynchronous tasks, allowing you to view the execution status and results of a specific job_id.
 
 ## Predict
+
 *After training, tests are performed on the test set, and evaluation metrics and prediction results are output.*
-**Predict ID**  A unique identifier for this Predict.
-**Run ID**  Use the specified trained model weights and related settings for inference.
-**Dataset ID**  The dataset used.
-**Split** Use the training set/ validation set/ test set for prediction.
-**Checkpoint**  weights used.
-**Device**  Better use cuda
-**【Create Predict】**  Start predicting.
-**【Get Predict Results】**  Check predict results
+
+**Predict ID** A unique identifier for this Predict.  
+**Run ID** Use the specified trained model weights and related settings for inference.  
+**Dataset ID** The dataset used.  
+**Split** Use the training set/ validation set/ test set for prediction.  
+**Checkpoint** weights used.  
+**Device** Better use cuda
+
+**Create Predict** Start predicting.  
+**Get Predict Results** Check predict results
 
 ## Bottom Activity Log
+
 *Real-time operation log window*
-  - This will show whether each of your operations was successful (upload, preprocessing, creating a run, prediction, etc.).
-  - Displays the status and key information (such as validation metrics for each epoch) during the asynchronous task/training process.
-  - When an error occurs, it provides an error message to facilitate quick problem location.
+
+- This will show whether each of your operations was successful (upload, preprocessing, creating a run, prediction, etc.).
+- Displays the status and key information (such as validation metrics for each epoch) during the asynchronous task/training process.
+- When an error occurs, it provides an error message to facilitate quick problem location.
 
 ## Other
 
@@ -157,6 +189,7 @@ Prediction output directory:
 
 - `runs/{run_id}/predictions/{predict_id}/masks_index/*.png`
 - `runs/{run_id}/predictions/{predict_id}/masks_rgb/*.png`
-
+ 
 ## Acknowledgement
-This project was developed with assistance from OpenAI Codex.
+
+This project was developed with assistance from OpenAI Codex. 
